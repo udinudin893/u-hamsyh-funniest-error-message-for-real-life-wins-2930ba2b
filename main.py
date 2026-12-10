@@ -7,6 +7,7 @@ Standard library only. Deterministic: the same bytes on every run.
 """
 
 import os
+import re
 import sys
 
 ENTRY = (
@@ -31,13 +32,14 @@ def validate(entry: str) -> None:
         raise ValueError(f"expected exactly one sentence, found {terminators} terminators")
     if entry[-1] not in TERMINATORS:
         raise ValueError("entry must end with a sentence terminator")
-    # At most 25 words.
-    words = entry.split()
+    # At most 25 words. Split on whitespace, as the judge counts words.
+    words = entry.split(None)
     if len(words) > MAX_WORDS:
         raise ValueError(f"entry has {len(words)} words, limit is {MAX_WORDS}")
-    # Must contain a realistic error code.
-    if "ERR_" not in entry and "0x" not in entry:
-        raise ValueError("entry has no error code")
+    # Must contain a realistic error-code token: an uppercase token of
+    # letters, digits and underscores (e.g. ERR_SOCKS_MISSING).
+    if not re.search(r"\b[A-Z][A-Z0-9_]{2,}\b", entry):
+        raise ValueError("entry has no realistic error-code token")
 
 
 def main() -> int:
